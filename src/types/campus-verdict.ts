@@ -1,0 +1,181 @@
+export type BudgetTier = "100-200" | "200-400" | "400-700" | "700+";
+
+export type GroupSizeOption = "Solo" | "2 people" | "3–4 people" | "5+ people";
+
+export type OccasionOption =
+  | "Casual hangout"
+  | "Date"
+  | "Birthday"
+  | "Group dinner"
+  | "Study session"
+  | "Weekend outing";
+
+export type AtmosphereOption =
+  | "Quiet"
+  | "Aesthetic"
+  | "Lively"
+  | "Outdoor"
+  | "Family-friendly";
+
+export type FoodPreferenceOption =
+  | "Any"
+  | "Vegetarian"
+  | "Non-vegetarian"
+  | "Cafe"
+  | "Fast food"
+  | "Desserts";
+
+export type DistanceOption =
+  | "Walking distance"
+  | "Within 3 km"
+  | "Anywhere nearby";
+
+export type DiscoveryCategory =
+  | "Budget eats"
+  | "Cafe hopping"
+  | "Birthday spots"
+  | "Group hangouts"
+  | "Late-evening cravings"
+  | "Hidden gems";
+
+export interface College {
+  id: string;
+  name: string;
+  shortName: string;
+  city: string;
+  campusArea: string;
+  gateLandmark: string;
+  status: "active" | "preview";
+  studentContributorsCount: number;
+}
+
+export interface MenuHighlight {
+  name: string;
+  price: number;
+  isVeg: boolean;
+  note?: string;
+}
+
+export interface Restaurant {
+  id: string;
+  slug: string;
+  collegeId: string;
+  name: string;
+  area: string;
+  address: string;
+  cuisine: string;
+  primaryCategory: Exclude<FoodPreferenceOption, "Any">;
+  foodOptions: Array<Exclude<FoodPreferenceOption, "Any">>;
+  pricePerPerson: number;
+  budgetTier: BudgetTier;
+  distanceKm: number;
+  distanceLabel: string;
+  walkingMinutes?: number;
+  travelNote: string;
+  image: string;
+  imageAlt: string;
+  campusRating: number;
+  demoPublicRating: number;
+  reviewCount: number;
+  visitVerifiedCount: number;
+  demoHours: string;
+  mapQuery: string;
+  coordinates: { lat: number; lng: number };
+  occasions: OccasionOption[];
+  atmospheres: AtmosphereOption[];
+  groupSizes: GroupSizeOption[];
+  discoveryCategories: DiscoveryCategory[];
+  trendingTag?: "Weekend favourite" | "Budget friendly" | "New discovery";
+  isPopular: boolean;
+  shortHook: string;
+  whyStudentsLoveIt: string[];
+  menuHighlights: MenuHighlight[];
+  dineoutAvailable: boolean;
+  swiggyAvailable: boolean;
+  recentActivityScore: number;
+}
+
+export interface CampusReview {
+  id: string;
+  restaurantId: string;
+  collegeId: string;
+  authorPseudonym: string;
+  dateISO: string;
+  dateLabel: string;
+  rating: number;
+  budgetSpent: number;
+  occasion: OccasionOption;
+  comment: string;
+  helpfulCount: number;
+  campusVerified: boolean;
+  visitVerified: boolean;
+  visitVerificationMethod?: string;
+  isDemo: boolean;
+}
+
+export interface SavedCollection {
+  id: string;
+  name: string;
+  description: string;
+  restaurantIds: string[];
+}
+
+export interface RecommendationPreferences {
+  queryText?: string;
+  budget?: BudgetTier | "";
+  groupSize?: GroupSizeOption | "";
+  occasion?: OccasionOption | "";
+  atmosphere?: AtmosphereOption | "";
+  foodPreference?: FoodPreferenceOption | "";
+  distance?: DistanceOption | "";
+}
+
+export interface RecommendationMatchBreakdown {
+  budgetMatch: boolean;
+  distanceMatch: boolean;
+  occasionMatch: boolean;
+  atmosphereMatch: boolean;
+  foodMatch: boolean;
+  groupMatch: boolean;
+}
+
+export interface RecommendationResult {
+  restaurant: Restaurant;
+  score: number;
+  matchPercentage: number;
+  exactMatch: boolean;
+  explanation: string;
+  occasionReason: string;
+  budgetCompatibilityLabel: string;
+  experienceMatchSummary: string;
+  recentReview?: CampusReview;
+  matchedCriteria: string[];
+  mismatchNotes: string[];
+  breakdown: RecommendationMatchBreakdown;
+}
+
+export interface RecommendationResponse {
+  results: RecommendationResult[];
+  hasExactMatches: boolean;
+  fallbackNotice?: string;
+  interpretedFromText?: string[];
+}
+
+export interface StudentProfile {
+  id: string;
+  displayName: string;
+  collegeId: string;
+  graduationYear: string;
+  campusVerificationStatus: "demo-verified";
+  defaultBudget: BudgetTier;
+  defaultFoodPreference: FoodPreferenceOption;
+  placesDiscoveredCount: number;
+}
+
+export interface ActivityItem {
+  id: string;
+  type: "review" | "save" | "helpful" | "feedback" | "collection";
+  title: string;
+  detail: string;
+  timestampLabel: string;
+}
