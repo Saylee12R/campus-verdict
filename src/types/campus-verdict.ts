@@ -99,6 +99,7 @@ export interface CampusReview {
   id: string;
   restaurantId: string;
   collegeId: string;
+  userId?: string | null;
   authorPseudonym: string;
   dateISO: string;
   dateLabel: string;
@@ -110,6 +111,7 @@ export interface CampusReview {
   campusVerified: boolean;
   visitVerified: boolean;
   visitVerificationMethod?: string;
+  visitProofStatus?: "none" | "pending_review" | "verified";
   isDemo: boolean;
 }
 
@@ -161,15 +163,34 @@ export interface RecommendationResponse {
   interpretedFromText?: string[];
 }
 
+export type CampusVerificationStatus =
+  | "unverified"
+  | "pending"
+  | "verified"
+  | "demo-verified";
+
+export interface CollegeMembership {
+  id: string;
+  userId: string;
+  collegeId: string;
+  verificationMethod: "college_email_domain" | "student_id_review";
+  collegeEmail?: string;
+  evidenceNote?: string;
+  status: "pending" | "verified" | "rejected";
+  verifiedAt?: string;
+}
+
 export interface StudentProfile {
   id: string;
   displayName: string;
   collegeId: string;
   graduationYear: string;
-  campusVerificationStatus: "demo-verified";
+  campusVerificationStatus: CampusVerificationStatus;
+  verifiedCollegeEmail?: string;
   defaultBudget: BudgetTier;
   defaultFoodPreference: FoodPreferenceOption;
   placesDiscoveredCount: number;
+  onboardingCompleted?: boolean;
 }
 
 export interface ActivityItem {

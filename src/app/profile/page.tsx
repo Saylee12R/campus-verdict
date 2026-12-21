@@ -6,11 +6,15 @@ import {
   Activity,
   Bookmark,
   Check,
+  Database,
   FolderPlus,
   GraduationCap,
+  LogOut,
+  Mail,
   MessageSquareHeart,
   Pencil,
   RotateCcw,
+  ShieldCheck,
   Sparkles,
   Trash2,
 } from "lucide-react";
@@ -33,7 +37,37 @@ export default function StudentProfilePage() {
     activities,
     resetDemoData,
     openOnboarding,
+    isSupabaseEnabled,
+    remoteCatalogConnected,
+    catalogError,
+    backendMode,
+    authUser,
+    authLoading,
+    memberships,
+    signInWithPassword,
+    signUpWithEmail,
+    signInWithMagicLink,
+    signOut,
+    requestCollegeVerification,
   } = useCampusVerdict();
+
+  const [authTab, setAuthTab] = useState<"signin" | "signup" | "magic">(
+    "signin"
+  );
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authDisplayName, setAuthDisplayName] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authStatusMsg, setAuthStatusMsg] = useState<string | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
+
+  const [verifyMethod, setVerifyMethod] = useState<
+    "college_email_domain" | "student_id_review"
+  >("college_email_domain");
+  const [verifyEmail, setVerifyEmail] = useState("");
+  const [verifyNote, setVerifyNote] = useState("");
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [verifyBusy, setVerifyBusy] = useState(false);
 
   const [editingProfile, setEditingProfile] = useState(false);
   const [nameDraft, setNameDraft] = useState(profile.displayName);
@@ -77,6 +111,71 @@ export default function StudentProfilePage() {
     setNewColDesc("");
   };
 
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setAuthStatusMsg(null);
+    setAuthBusy(true);
+    try {
+      if (authTab === "signin") {
+        const res = await signInWithPassword(authEmail, authPassword);
+        if (res.error) setAuthError(res.error);
+      } else if (authTab === "signup") {
+        const res = await signUpWithEmail(
+          authEmail,
+          authPassword,
+          authDisplayName
+        );
+        if (res.error) setAuthError(res.error);
+        else if (res.needsConfirmation) {
+          setAuthStatusMsg(
+            "Confirmation link sent to your email. Click it to activate Supabase sync."
+          );
+        }
+      } else {
+        const res = await signInWithMagicLink(authEmail);
+        if (res.error) setAuthError(res.error);
+        else {
+          setAuthStatusMsg("Magic link sent! Open your inbox to sign in.");
+        }
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleVerificationSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setVerifyError(null);
+    setVerifyBusy(true);
+    try {
+      const res = await requestCollegeVerification({
+        collegeId: activeCollege.id,
+        verificationMethod: verifyMethod,
+        collegeEmail: verifyEmail,
+        evidenceNote: verifyNote,
+      });
+      if (res.error) setVerifyError(res.error);
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+
+  const verificationBadgeText =
+    backendMode === "supabase-authenticated"
+      ? profile.campusVerificationStatus === "verified"
+        ? "Campus Member Verified"
+        : profile.campusVerificationStatus === "pending"
+        ? "Campus Verification Pending"
+        : "Campus Unverified"
+      : "Campus Verified (Demo)";
+
+  const verificationBadgeClass =
+    backendMode === "supabase-authenticated" &&
+    profile.campusVerificationStatus !== "verified"
+      ? "bg-[#fff9e6] text-[#7a5a12]"
+      : "bg-[#dcfce7] text-[#15803d]";
+
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8 lg:pt-8">
       {/* Profile Identity Banner */}
@@ -91,9 +190,11 @@ export default function StudentProfilePage() {
                 <h1 className="font-display text-2xl font-extrabold sm:text-3xl">
                   {profile.displayName}
                 </h1>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#dcfce7] px-3 py-1 text-xs font-bold text-[#15803d]">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${verificationBadgeClass}`}
+                >
                   <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-                  Campus Verified (Demo)
+                  {verificationBadgeText}
                 </span>
               </div>
               <p className="mt-1 text-sm text-[#d9d2c8]">
@@ -108,7 +209,11 @@ export default function StudentProfilePage() {
                 <strong className="text-white">
                   {profile.defaultFoodPreference}
                 </strong>{" "}
-                (Demo local profile — no real credentials or documents required)
+                (
+                {backendMode === "supabase-authenticated"
+                  ? "Synced with Supabase PostgreSQL"
+                  : "Demo local profile — no real credentials required"}
+                )
               </p>
             </div>
           </div>
@@ -167,6 +272,309 @@ export default function StudentProfilePage() {
             </p>
           </div>
         </div>
+      </section>
+
+      {/* Supabase Account & College Membership Verification */}
+      <section
+        aria-labelledby="supabase-auth-heading"
+        className="mt-6 rounded-[2rem] border border-[#e8e0d3] bg-white p-6 shadow-xs"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#ffe7dc] text-[#c93b0e]">
+              <Database className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2
+                id="supabase-auth-heading"
+                className="font-display text-lg font-bold text-[#191817]"
+              >
+                {isSupabaseEnabled
+                  ? "Student Account & College Verification (Supabase)"
+                  : "Backend Persistence: Local Demo Mode"}
+              </h2>
+              <p className="text-xs text-[#5e5952]">
+                {!isSupabaseEnabled
+                  ? "Supabase env vars are not set, so Campus Verdict is running cleanly in fallback Demo Mode with browser persistence."
+                  : authUser
+                  ? `Signed in as ${authUser.email ?? authUser.id}. Saved places, collections, reviews, and votes sync to PostgreSQL.`
+                  : "Sign in with Supabase Auth to persist your profile, reviews, collections, and college verification across devices."}
+              </p>
+            </div>
+          </div>
+
+          {authUser && (
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#dfd5c5] px-4 py-2 text-xs font-bold text-[#191817] hover:bg-[#fbf8f3]"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              Sign out
+            </button>
+          )}
+        </div>
+
+        {isSupabaseEnabled && authLoading && (
+          <p className="mt-4 text-xs text-[#5e5952]">
+            Checking Supabase session...
+          </p>
+        )}
+
+        {isSupabaseEnabled && !authLoading && !authUser && (
+          <div className="mt-5 border-t border-[#f0e9dd] pt-5">
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: "signin", label: "Sign in" },
+                  { id: "signup", label: "Create student account" },
+                  { id: "magic", label: "Magic link" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={authTab === tab.id}
+                  onClick={() => {
+                    setAuthTab(tab.id);
+                    setAuthError(null);
+                    setAuthStatusMsg(null);
+                  }}
+                  className={`min-h-9 rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                    authTab === tab.id
+                      ? "bg-[#191817] text-white"
+                      : "bg-[#fbf8f3] text-[#5e5952] hover:text-[#191817]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <form
+              onSubmit={handleAuthSubmit}
+              className="mt-4 grid gap-3 sm:grid-cols-3"
+            >
+              {authTab === "signup" && (
+                <div>
+                  <label
+                    htmlFor="auth-display-name"
+                    className="block text-xs font-bold text-[#5e5952]"
+                  >
+                    Display name
+                  </label>
+                  <input
+                    id="auth-display-name"
+                    type="text"
+                    value={authDisplayName}
+                    onChange={(e) => setAuthDisplayName(e.target.value)}
+                    placeholder="e.g. Aarav (IIITL '27)"
+                    required
+                    className="mt-1 min-h-11 w-full rounded-xl border border-[#dfd5c5] bg-[#fbf8f3] px-3.5 text-sm"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label
+                  htmlFor="auth-email"
+                  className="block text-xs font-bold text-[#5e5952]"
+                >
+                  Student email
+                </label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  placeholder="name@iiitl.ac.in (or personal)"
+                  required
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#dfd5c5] bg-[#fbf8f3] px-3.5 text-sm"
+                />
+              </div>
+
+              {authTab !== "magic" && (
+                <div>
+                  <label
+                    htmlFor="auth-password"
+                    className="block text-xs font-bold text-[#5e5952]"
+                  >
+                    Password
+                  </label>
+                  <input
+                    id="auth-password"
+                    type="password"
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    minLength={6}
+                    required
+                    className="mt-1 min-h-11 w-full rounded-xl border border-[#dfd5c5] bg-[#fbf8f3] px-3.5 text-sm"
+                  />
+                </div>
+              )}
+
+              <div className="flex items-end">
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#ff5a26] px-4 text-xs font-bold text-white hover:bg-[#e54917] disabled:opacity-60"
+                >
+                  <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                  {authBusy
+                    ? "Please wait..."
+                    : authTab === "signin"
+                    ? "Sign in"
+                    : authTab === "signup"
+                    ? "Sign up"
+                    : "Send magic link"}
+                </button>
+              </div>
+            </form>
+
+            {authError && (
+              <p
+                role="alert"
+                className="mt-3 text-xs font-semibold text-red-700"
+              >
+                {authError}
+              </p>
+            )}
+            {authStatusMsg && (
+              <p
+                role="status"
+                className="mt-3 text-xs font-semibold text-[#15803d]"
+              >
+                {authStatusMsg}
+              </p>
+            )}
+            <p className="mt-3 text-[11px] text-[#5e5952]">
+              Accounts without a confirmed <code>@iiitl.ac.in</code> email start
+              as <strong>Unverified</strong>—Campus Verdict never auto-verifies
+              college or visit claims without proof.
+            </p>
+          </div>
+        )}
+
+        {/* Live vs Demo Module Status */}
+        <div className="mt-5 grid gap-2.5 border-t border-[#f0e9dd] pt-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-2xl border border-[#e8e0d3] bg-[#fbf8f3] px-3.5 py-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5e5952]">
+              Colleges, Places & Reviews
+            </p>
+            <p className="mt-1 text-xs font-bold text-[#191817]">
+              {remoteCatalogConnected
+                ? "Live Supabase PostgreSQL"
+                : catalogError
+                ? "Fallback Demo (DB error)"
+                : "Local Demo Seed"}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#e8e0d3] bg-[#fbf8f3] px-3.5 py-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5e5952]">
+              Auth & User Workspace
+            </p>
+            <p className="mt-1 text-xs font-bold text-[#191817]">
+              {backendMode === "supabase-authenticated"
+                ? "Live Supabase Synced"
+                : isSupabaseEnabled
+                ? "Guest (Sign in to sync)"
+                : "Local Browser Storage"}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#e8e0d3] bg-[#fbf8f3] px-3.5 py-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5e5952]">
+              Campus Verification
+            </p>
+            <p className="mt-1 text-xs font-bold text-[#191817]">
+              {backendMode === "supabase-authenticated"
+                ? `DB Status: ${profile.campusVerificationStatus}`
+                : "Demo Verification Only"}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#e8e0d3] bg-[#fbf8f3] px-3.5 py-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5e5952]">
+              Dineout / Swiggy Handoffs
+            </p>
+            <p className="mt-1 text-xs font-bold text-[#191817]">
+              Conceptual Demo Flow
+            </p>
+          </div>
+        </div>
+
+        {isSupabaseEnabled && authUser && (
+          <div className="mt-5 border-t border-[#f0e9dd] pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#191817]">
+                <ShieldCheck className="h-4 w-4 text-[#15803d]" aria-hidden="true" />
+                College Membership Verification ({activeCollege.shortName}):{" "}
+                <span className="uppercase text-[#c93b0e]">
+                  {profile.campusVerificationStatus}
+                </span>
+              </div>
+              {memberships[0]?.collegeEmail && (
+                <span className="text-xs text-[#5e5952]">
+                  Submitted email: {memberships[0].collegeEmail} (
+                  {memberships[0].status})
+                </span>
+              )}
+            </div>
+
+            {profile.campusVerificationStatus !== "verified" && (
+              <form
+                onSubmit={handleVerificationSubmit}
+                className="mt-3 grid gap-3 sm:grid-cols-12"
+              >
+                <select
+                  aria-label="Verification method"
+                  value={verifyMethod}
+                  onChange={(e) =>
+                    setVerifyMethod(
+                      e.target.value as
+                        | "college_email_domain"
+                        | "student_id_review"
+                    )
+                  }
+                  className="min-h-11 rounded-xl border border-[#dfd5c5] bg-[#fbf8f3] px-3 text-xs font-semibold sm:col-span-4"
+                >
+                  <option value="college_email_domain">
+                    Institutional email (@iiitl.ac.in)
+                  </option>
+                  <option value="student_id_review">
+                    Manual campus ID review
+                  </option>
+                </select>
+                <input
+                  type="email"
+                  aria-label="Institutional email"
+                  value={verifyEmail}
+                  onChange={(e) => setVerifyEmail(e.target.value)}
+                  placeholder="roll@iiitl.ac.in"
+                  className="min-h-11 rounded-xl border border-[#dfd5c5] bg-[#fbf8f3] px-3.5 text-xs sm:col-span-3"
+                />
+                <input
+                  type="text"
+                  aria-label="Verification note"
+                  value={verifyNote}
+                  onChange={(e) => setVerifyNote(e.target.value)}
+                  placeholder="Optional roll/batch note"
+                  className="min-h-11 rounded-xl border border-[#dfd5c5] bg-[#fbf8f3] px-3.5 text-xs sm:col-span-3"
+                />
+                <button
+                  type="submit"
+                  disabled={verifyBusy}
+                  className="min-h-11 rounded-xl bg-[#191817] px-4 text-xs font-bold text-white hover:bg-[#ff5a26] sm:col-span-2"
+                >
+                  {verifyBusy ? "Saving..." : "Submit"}
+                </button>
+              </form>
+            )}
+            {verifyError && (
+              <p className="mt-2 text-xs font-semibold text-red-700">
+                {verifyError}
+              </p>
+            )}
+          </div>
+        )}
       </section>
 
       {/* Edit Profile Panel */}

@@ -45,6 +45,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     demoModeActive,
     setDemoModeActive,
     setDemoStep,
+    isSupabaseEnabled,
+    remoteCatalogConnected,
+    backendMode,
+    catalogError,
+    retryCatalogLoad,
     toastMessage,
     dismissToast,
   } = useCampusVerdict();
@@ -304,6 +309,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <Link
               href="/profile"
+              title="View backend connection status and student account"
+              className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition xl:inline-flex ${
+                backendMode === "supabase-authenticated" && remoteCatalogConnected
+                  ? "border-green-200 bg-[#dcfce7] text-[#15803d]"
+                  : isSupabaseEnabled && remoteCatalogConnected
+                  ? "border-[#ffd6c4] bg-[#fff5f0] text-[#b9380f]"
+                  : "border-[#e8e0d3] bg-white text-[#5e5952] hover:border-[#ff5a26]"
+              }`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  backendMode === "supabase-authenticated" && remoteCatalogConnected
+                    ? "bg-[#15803d]"
+                    : isSupabaseEnabled && remoteCatalogConnected
+                    ? "bg-[#ff5a26]"
+                    : "bg-[#a39a8e]"
+                }`}
+                aria-hidden="true"
+              />
+              {backendMode === "supabase-authenticated" && remoteCatalogConnected
+                ? "Supabase Live"
+                : isSupabaseEnabled && remoteCatalogConnected
+                ? "Supabase Public"
+                : isSupabaseEnabled
+                ? "Supabase Error"
+                : "Demo Mode (Local)"}
+            </Link>
+
+            <Link
+              href="/profile"
               aria-label={`My profile: ${profile.displayName}`}
               className={`inline-flex h-10 items-center gap-2 rounded-full border px-2.5 transition ${
                 pathname.startsWith("/profile")
@@ -324,6 +359,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <DemoWalkthroughBar />
 
+      {catalogError && (
+        <div
+          role="status"
+          className="border-b border-[#f5c451] bg-[#fff9e6] px-4 py-2.5 text-xs text-[#5c450d]"
+        >
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 sm:px-6 lg:px-8">
+            <span>{catalogError}</span>
+            <button
+              type="button"
+              onClick={() => void retryCatalogLoad()}
+              className="rounded-full bg-[#191817] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#ff5a26]"
+            >
+              Retry Supabase
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Main Content */}
       <main id="main-content" tabIndex={-1} className="flex-1 pb-24 md:pb-12">
         {children}
@@ -342,6 +395,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
               <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-[#5e5952] border border-[#e8e0d3]">
                 Pilot: IIIT Lucknow
+              </span>
+              <span className="rounded-full bg-[#ffe7dc] px-2.5 py-0.5 text-[11px] font-bold text-[#b9380f]">
+                {backendMode === "supabase-authenticated" && remoteCatalogConnected
+                  ? "Supabase Live (Synced)"
+                  : isSupabaseEnabled && remoteCatalogConnected
+                  ? "Supabase Public (Read-Only)"
+                  : isSupabaseEnabled
+                  ? "Supabase Fallback (Schema/Seed Pending)"
+                  : "Demo Mode (Local)"}
               </span>
             </div>
             <p className="mt-2 max-w-xl text-xs leading-relaxed text-[#5e5952]">

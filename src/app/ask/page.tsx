@@ -968,7 +968,7 @@ function AskCampusContent({
                     <button
                       type="button"
                       onClick={() =>
-                        recordRecommendationFeedback(sessionKey, "yes")
+                        recordRecommendationFeedback(sessionKey, "yes", prefs)
                       }
                       className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#dfd5c5] bg-[#fbf8f3] px-4 py-2 text-xs font-bold text-[#191817] transition hover:border-[#15803d] hover:bg-[#dcfce7] hover:text-[#15803d]"
                     >
@@ -978,7 +978,7 @@ function AskCampusContent({
                     <button
                       type="button"
                       onClick={() =>
-                        recordRecommendationFeedback(sessionKey, "no")
+                        recordRecommendationFeedback(sessionKey, "no", prefs)
                       }
                       className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#dfd5c5] bg-[#fbf8f3] px-4 py-2 text-xs font-bold text-[#191817] transition hover:border-[#ff5a26] hover:bg-[#fff0eb] hover:text-[#c93b0e]"
                     >

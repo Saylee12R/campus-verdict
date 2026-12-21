@@ -71,6 +71,8 @@ export function ReviewCard({
           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
             review.visitVerified
               ? "bg-[#dcfce7] text-[#15803d]"
+              : review.visitProofStatus === "pending_review"
+              ? "bg-[#fff9e6] text-[#7a5a12]"
               : "bg-[#f6f3ed] text-[#5e5952]"
           }`}
         >
@@ -81,6 +83,11 @@ export function ReviewCard({
               {review.visitVerificationMethod
                 ? ` (${review.visitVerificationMethod})`
                 : ""}
+            </>
+          ) : review.visitProofStatus === "pending_review" ? (
+            <>
+              <Clock className="h-3 w-3" aria-hidden="true" />
+              Visit proof pending review
             </>
           ) : (
             <>

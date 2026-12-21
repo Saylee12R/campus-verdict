@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Suspense, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
@@ -33,8 +34,15 @@ function CampusReviewsContent({
   openWriteParam: boolean;
   preselectedPlace: string;
 }) {
-  const { activeCollege, restaurants, reviews, submitReview } =
-    useCampusVerdict();
+  const {
+    activeCollege,
+    restaurants,
+    reviews,
+    submitReview,
+    catalogLoading,
+    backendMode,
+    profile,
+  } = useCampusVerdict();
 
   const [showForm, setShowForm] = useState(openWriteParam);
   const [sortBy, setSortBy] = useState<ReviewSort>("recent");
@@ -120,9 +128,13 @@ function CampusReviewsContent({
     setHasVisitProof(false);
     setVisitProofRef("");
     setShowForm(false);
-    setSubmittedBanner(
+      setSubmittedBanner(
       `Published your review as ${created.authorPseudonym} (${
-        created.visitVerified ? "Visit verified via demo proof" : "Visit unverified"
+        created.visitVerified
+          ? "Visit verified"
+          : created.visitProofStatus === "pending_review"
+          ? "Visit proof pending verification"
+          : "Visit unverified"
       }).`
     );
   };
@@ -218,13 +230,38 @@ function CampusReviewsContent({
                 Share your campus experience
               </h2>
               <p className="text-xs text-[#5e5952]">
-                Posted under your private campus pseudonym and saved locally in
-                your browser.
+                {backendMode === "supabase-authenticated"
+                  ? "Posted under your private campus pseudonym and saved to PostgreSQL for all students."
+                  : backendMode === "supabase-guest"
+                  ? "You are browsing as a guest. Sign in on My Profile to save reviews in PostgreSQL for other users."
+                  : "Posted under your private campus pseudonym and saved locally in your browser (Demo Mode)."}
               </p>
+              {backendMode === "supabase-guest" && (
+                <Link
+                  href="/profile"
+                  className="mt-1 inline-block text-xs font-bold text-[#c93b0e] underline"
+                >
+                  Sign in with Supabase on My Profile →
+                </Link>
+              )}
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#ffe7dc] px-3 py-1 text-xs font-semibold text-[#b9380f]">
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
+                backendMode === "supabase-authenticated"
+                  ? profile.campusVerificationStatus === "verified"
+                    ? "bg-[#ffe7dc] text-[#b9380f]"
+                    : "bg-[#f3ede2] text-[#5e5952]"
+                  : "bg-[#ffe7dc] text-[#b9380f]"
+              }`}
+            >
               <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-              Campus verified (Demo)
+              {backendMode === "supabase-authenticated"
+                ? profile.campusVerificationStatus === "verified"
+                  ? "Campus verified (IIITL)"
+                  : profile.campusVerificationStatus === "pending"
+                  ? "Campus verification pending"
+                  : "Unverified campus"
+                : "Campus verified (Demo)"}
             </span>
           </div>
 
@@ -483,7 +520,20 @@ function CampusReviewsContent({
       </div>
 
       {/* Reviews Grid */}
-      {sortedReviews.length > 0 ? (
+      {catalogLoading ? (
+        <div
+          aria-busy="true"
+          aria-label="Loading campus reviews"
+          className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+        >
+          {[1, 2, 3].map((n) => (
+            <div
+              key={n}
+              className="h-56 animate-pulse rounded-3xl border border-[#e8e0d3] bg-white/80"
+            />
+          ))}
+        </div>
+      ) : sortedReviews.length > 0 ? (
         <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {sortedReviews.map((rev) => (
             <ReviewCard key={rev.id} review={rev} />

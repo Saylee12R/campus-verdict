@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Campus Verdict
 
-## Getting Started
+**Don't know where to go? Ask your campus.**
 
-First, run the development server:
+Campus Verdict is a competition prototype for **Swiggy Food for Thought 2.0**, piloted around **IIIT Lucknow**. It helps college students decide where to eat or hang out based on peer campus experiences, budget per person, group size, occasion, atmosphere, and distance—then previews conceptual handoffs into Dineout and Swiggy Food.
+
+---
+
+## Core Architecture
+
+- **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide icons.
+- **Recommendation Engine**: Deterministic weighted rule-based scorer in [src/lib/recommender.ts](src/lib/recommender.ts) with natural-language prompt parsing, match percentages, occasion-fit explanations, and close-alternative fallback notices.
+- **Backend (Supabase + Demo Fallback)**:
+  - **Live Supabase Mode** (when `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set): Uses Supabase Auth, PostgreSQL tables, server-side integrity triggers, and Row Level Security (RLS) via [src/lib/supabase/repository.ts](src/lib/supabase/repository.ts).
+  - **Fallback Demo Mode** (when Supabase credentials are absent): Automatically falls back to the seeded IIIT Lucknow dataset in [src/data/seed.ts](src/data/seed.ts) with browser `localStorage` persistence so the prototype works out of the box without API keys.
+
+---
+
+## Supabase Setup & SQL Migrations
+
+### 1. Create a Supabase Project
+Create a project in the [Supabase Dashboard](https://supabase.com/dashboard).
+
+### 2. Run the Schema Migration & Seed SQL
+Execute these two files in order inside the **Supabase SQL Editor** (or via `supabase db push` if using the Supabase CLI):
+
+1. [supabase/migrations/0001_campus_verdict_schema.sql](supabase/migrations/0001_campus_verdict_schema.sql) — Creates all tables, indexes, integrity triggers, and Row Level Security policies:
+   - `colleges` (IIIT Lucknow active pilot + preview colleges)
+   - `student_profiles` (1:1 with `auth.users`, auto-provisioned on sign-up)
+   - `college_memberships` (institutional email domain verification vs. manual review)
+   - `restaurants` (campus-tagged dining & hangout venues)
+   - `reviews` (strictly separates `campus_verified`, `visit_verified`, and `is_demo`)
+   - `review_helpful_votes` (one vote per user per review; trigger updates `reviews.helpful_count`)
+   - `saved_places`, `saved_collections`, `saved_collection_items`
+   - `recommendation_feedback`
+2. [supabase/seed.sql](supabase/seed.sql) — Seeds the 3 colleges, 12 IIIT Lucknow demo venues, and 12 clearly labelled `is_demo = true` sample student reviews.
+
+### 3. Configure Environment Variables
+Copy `.env.example` to `.env.local`:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set your public keys in `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-or-publishable-key
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> **Security Note:** Never expose `SUPABASE_SERVICE_ROLE_KEY` in client code or any `NEXT_PUBLIC_*` variable.
 
-## Learn More
+### 4. Configure Auth Redirect URL (for Email Confirmation & Magic Links)
+In **Supabase Dashboard → Authentication → URL Configuration**, add:
+- Site URL: `http://localhost:3000`
+- Redirect URLs: `http://localhost:3000/auth/callback`
 
-To learn more about Next.js, take a look at the following resources:
+### Trust & Verification Rules Enforced at Database Level
+- **Campus membership verification** is verified automatically only if the user signs up with a confirmed email matching `colleges.allowed_email_domains` (e.g. `@iiitl.ac.in`). Otherwise it remains `unverified` or `pending`.
+- **Restaurant visit verification** (`visit_verified`) is **never** auto-granted from campus membership or client inserts (`enforce_review_integrity` trigger forces `visit_verified = false` and marks attached proof references as `visit_proof_status = 'pending_review'`).
+- **Demo separation**: Seeded demo reviews are marked `is_demo = true`; user-submitted reviews always have `is_demo = false`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Running Locally
 
-## Deploy on Vercel
+```bash
+npm install
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Or run the production build:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run build
+npm run start -- -p 3000
+```
+
+Open [http://localhost:3000](http://localhost:3000).

@@ -63,7 +63,7 @@ const CATEGORY_FILTERS: Array<{
 type SortOption = "popular" | "rating" | "price-asc" | "distance";
 
 function ExplorePlacesContent({ initialQ }: { initialQ: string }) {
-  const { activeCollege, restaurants } = useCampusVerdict();
+  const { activeCollege, restaurants, catalogLoading } = useCampusVerdict();
 
   const [query, setQuery] = useState(initialQ);
   const [discoveryCat, setDiscoveryCat] = useState<DiscoveryCategory | "all">(
@@ -358,7 +358,20 @@ function ExplorePlacesContent({ initialQ }: { initialQ: string }) {
       </search>
 
       {/* Results Grid */}
-      {filtered.length > 0 ? (
+      {catalogLoading ? (
+        <div
+          aria-busy="true"
+          aria-label="Loading campus places"
+          className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <div
+              key={n}
+              className="h-80 animate-pulse rounded-3xl border border-[#e8e0d3] bg-white/80"
+            />
+          ))}
+        </div>
+      ) : filtered.length > 0 ? (
         <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((place) => (
             <RestaurantCard key={place.id} restaurant={place} />
