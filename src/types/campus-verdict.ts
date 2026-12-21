@@ -30,7 +30,17 @@ export type DistanceOption =
   | "Within 3 km"
   | "Anywhere nearby";
 
+export type ListingStatus = "verified" | "needs_review" | "demo";
+
 export type DiscoveryCategory =
+  | "Best Cafes Near Campus"
+  | "Under ₹200"
+  | "Budget-Friendly Hangouts"
+  | "Best Birthday Spots"
+  | "Best Group Dining"
+  | "Dessert Destinations"
+  | "Weekend Favourites"
+  | "Hidden Gems Around Lucknow"
   | "Budget eats"
   | "Cafe hopping"
   | "Birthday spots"
@@ -74,11 +84,11 @@ export interface Restaurant {
   travelNote: string;
   image: string;
   imageAlt: string;
-  campusRating: number;
-  demoPublicRating: number;
+  campusRating: number | null;
+  demoPublicRating: number | null;
   reviewCount: number;
   visitVerifiedCount: number;
-  demoHours: string;
+  demoHours: string | null;
   mapQuery: string;
   coordinates: { lat: number; lng: number };
   occasions: OccasionOption[];
@@ -90,9 +100,14 @@ export interface Restaurant {
   shortHook: string;
   whyStudentsLoveIt: string[];
   menuHighlights: MenuHighlight[];
-  dineoutAvailable: boolean;
-  swiggyAvailable: boolean;
+  dineoutAvailable: boolean | null;
+  swiggyAvailable: boolean | null;
   recentActivityScore: number;
+  sourceUrl?: string;
+  sourceName?: string;
+  sourceCheckedAt?: string;
+  listingStatus: ListingStatus;
+  isDemo: boolean;
 }
 
 export interface CampusReview {

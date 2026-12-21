@@ -138,22 +138,37 @@ export function PlaceDetailsClient({ slug }: { slug: string }) {
             </div>
 
             <div className="flex flex-wrap gap-2.5">
-              <div className="rounded-2xl bg-[#15803d] px-4 py-2 text-white shadow">
-                <div className="flex items-center gap-1 text-lg font-extrabold leading-none">
-                  <Star className="h-4 w-4 fill-current" aria-hidden="true" />
-                  {restaurant.campusRating.toFixed(1)}
+              {restaurant.campusRating !== null ? (
+                <div className="rounded-2xl bg-[#15803d] px-4 py-2 text-white shadow">
+                  <div className="flex items-center gap-1 text-lg font-extrabold leading-none">
+                    <Star className="h-4 w-4 fill-current" aria-hidden="true" />
+                    {restaurant.campusRating.toFixed(1)}
+                  </div>
+                  <p className="mt-1 text-[11px] font-medium text-green-100">
+                    Campus Verdict ({restaurant.reviewCount})
+                  </p>
                 </div>
-                <p className="mt-1 text-[11px] font-medium text-green-100">
-                  Campus Verdict ({restaurant.reviewCount})
-                </p>
-              </div>
+              ) : (
+                <div className="rounded-2xl bg-white/95 px-4 py-2 text-[#191817] shadow">
+                  <div className="text-sm font-extrabold leading-none">
+                    No campus rating yet
+                  </div>
+                  <p className="mt-1 text-[11px] font-medium text-[#5e5952]">
+                    Be the first to review this place
+                  </p>
+                </div>
+              )}
 
               <div className="rounded-2xl border border-white/25 bg-black/55 px-4 py-2 text-white backdrop-blur-sm">
                 <div className="text-lg font-bold leading-none">
-                  {restaurant.demoPublicRating.toFixed(1)} ★
+                  {restaurant.demoPublicRating !== null
+                    ? `${restaurant.demoPublicRating.toFixed(1)} ★`
+                    : "Unverified"}
                 </div>
                 <p className="mt-1 text-[11px] text-white/80">
-                  Demo Public Rating
+                  {restaurant.demoPublicRating !== null
+                    ? "Demo Public Rating"
+                    : "Public rating unavailable"}
                 </p>
               </div>
             </div>
@@ -194,7 +209,7 @@ export function PlaceDetailsClient({ slug }: { slug: string }) {
               </p>
               <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#191817]">
                 <Clock className="h-3.5 w-3.5 text-[#ff5a26]" aria-hidden="true" />
-                {restaurant.demoHours}
+                {restaurant.demoHours ?? "Hours unverified — confirm on listing"}
               </p>
             </div>
           </div>
@@ -319,17 +334,58 @@ export function PlaceDetailsClient({ slug }: { slug: string }) {
             >
               Why students love it
             </h2>
-            <ul className="mt-4 space-y-3">
-              {restaurant.whyStudentsLoveIt.map((point) => (
-                <li
-                  key={point}
-                  className="flex items-start gap-3 rounded-2xl bg-[#fbf8f3] p-3.5 text-sm leading-relaxed text-[#2b2927]"
+            {restaurant.whyStudentsLoveIt.length > 0 ? (
+              <ul className="mt-4 space-y-3">
+                {restaurant.whyStudentsLoveIt.map((point) => (
+                  <li
+                    key={point}
+                    className="flex items-start gap-3 rounded-2xl bg-[#fbf8f3] p-3.5 text-sm leading-relaxed text-[#2b2927]"
+                  >
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#ff5a26]" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="mt-4 rounded-2xl border border-dashed border-[#dfd5c5] bg-[#fbf8f3] p-4 text-sm text-[#4a453f]">
+                <p className="font-semibold text-[#191817]">
+                  Be the first to review this place.
+                </p>
+                <p className="mt-1 text-xs text-[#5e5952]">
+                  {restaurant.shortHook} Student notes on Wi-Fi, seating, and
+                  real per-person spend will appear here once submitted.
+                </p>
+              </div>
+            )}
+
+            {/* Source & Verification Metadata */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#f0e9dd] bg-[#fbf8f3] px-4 py-3 text-xs text-[#5e5952]">
+              <span>
+                Status:{" "}
+                <strong className="text-[#191817]">
+                  {restaurant.listingStatus === "verified"
+                    ? "Verified directory listing"
+                    : restaurant.listingStatus === "needs_review"
+                    ? "Needs manual review"
+                    : "Demo sample listing"}
+                </strong>
+                {restaurant.sourceName ? ` • Source: ${restaurant.sourceName}` : ""}
+                {restaurant.sourceCheckedAt
+                  ? ` • Checked ${restaurant.sourceCheckedAt}`
+                  : ""}
+              </span>
+              {restaurant.sourceUrl && (
+                <a
+                  href={restaurant.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-bold text-[#c93b0e] hover:underline"
                 >
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#ff5a26]" />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
+                  View source
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              )}
+            </div>
 
             {/* Experience Match Tags */}
             <div className="mt-6 border-t border-[#f0e9dd] pt-5">
@@ -401,8 +457,8 @@ export function PlaceDetailsClient({ slug }: { slug: string }) {
               ))}
               {placeReviews.length === 0 && (
                 <div className="rounded-3xl border border-dashed border-[#d9cebc] bg-white p-8 text-center text-sm text-[#5e5952]">
-                  No detailed student notes written here yet. Be the first IIITL
-                  student to share!
+                  Be the first to review this place. No IIITL student feedback has
+                  been submitted yet!
                 </div>
               )}
             </div>
@@ -461,46 +517,58 @@ export function PlaceDetailsClient({ slug }: { slug: string }) {
           <div className="rounded-[2rem] border border-[#e8e0d3] bg-white p-6">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-lg font-bold text-[#191817]">
-                Student-pick menu (Demo)
+                {restaurant.isDemo
+                  ? "Student-pick menu (Demo)"
+                  : "Menu highlights"}
               </h2>
-              <button
-                type="button"
-                onClick={() => openDemoActionModal("menu", restaurant)}
-                className="text-xs font-bold text-[#c93b0e] hover:underline"
-              >
-                Full preview
-              </button>
-            </div>
-            <ul className="mt-4 divide-y divide-[#f0e9dd]">
-              {restaurant.menuHighlights.map((dish) => (
-                <li
-                  key={dish.name}
-                  className="flex items-center justify-between gap-3 py-3 text-sm"
+              {restaurant.menuHighlights.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => openDemoActionModal("menu", restaurant)}
+                  className="text-xs font-bold text-[#c93b0e] hover:underline"
                 >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${
-                          dish.isVeg ? "bg-green-600" : "bg-red-600"
-                        }`}
-                        aria-label={dish.isVeg ? "Vegetarian" : "Non-vegetarian"}
-                      />
-                      <span className="font-medium text-[#191817]">
-                        {dish.name}
-                      </span>
+                  Full preview
+                </button>
+              )}
+            </div>
+            {restaurant.menuHighlights.length > 0 ? (
+              <ul className="mt-4 divide-y divide-[#f0e9dd]">
+                {restaurant.menuHighlights.map((dish) => (
+                  <li
+                    key={dish.name}
+                    className="flex items-center justify-between gap-3 py-3 text-sm"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${
+                            dish.isVeg ? "bg-green-600" : "bg-red-600"
+                          }`}
+                          aria-label={dish.isVeg ? "Vegetarian" : "Non-vegetarian"}
+                        />
+                        <span className="font-medium text-[#191817]">
+                          {dish.name}
+                        </span>
+                      </div>
+                      {dish.note && (
+                        <p className="mt-0.5 pl-4 text-[11px] font-semibold text-[#c93b0e]">
+                          {dish.note}
+                        </p>
+                      )}
                     </div>
-                    {dish.note && (
-                      <p className="mt-0.5 pl-4 text-[11px] font-semibold text-[#c93b0e]">
-                        {dish.note}
-                      </p>
-                    )}
-                  </div>
-                  <span className="shrink-0 font-bold text-[#191817]">
-                    ₹{dish.price}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                    <span className="shrink-0 font-bold text-[#191817]">
+                      ₹{dish.price}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-xs leading-relaxed text-[#5e5952]">
+                Detailed dish prices are unavailable without direct menu
+                verification. Check the restaurant&apos;s official listing or
+                add notes in your review after visiting.
+              </p>
+            )}
           </div>
         </aside>
       </div>

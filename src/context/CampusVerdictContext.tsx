@@ -366,12 +366,23 @@ export function CampusVerdictProvider({
     };
   }, [loadUserWorkspace]);
 
-  // Persist local state in fallback or guest mode
+  // Persist local state ONLY in fallback demo mode (or guest UX preferences without overwriting remote reviews)
   useEffect(() => {
     if (!hasLoadedStorage) return;
     if (authUser) return;
+    if (isSupabaseEnabled && remoteCatalogConnected) {
+      savePersistedState({
+        ...state,
+        reviews: loadPersistedState().reviews,
+      });
+      return;
+    }
+    if (isSupabaseEnabled && catalogError) {
+      // Never silently migrate live Supabase data to localStorage after a DB error
+      return;
+    }
     savePersistedState(state);
-  }, [state, hasLoadedStorage, authUser]);
+  }, [state, hasLoadedStorage, authUser, isSupabaseEnabled, remoteCatalogConnected, catalogError]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -421,7 +432,13 @@ export function CampusVerdictProvider({
       if (supabase && authUser) {
         void upsertStudentProfile(supabase, authUser.id, {
           collegeId: id,
-        }).catch(() => {});
+        }).catch((err) => {
+          notify(
+            `Could not update active campus in Supabase: ${
+              err instanceof Error ? err.message : "Database error"
+            }`
+          );
+        });
       }
     },
     [colleges, notify, authUser]
@@ -443,7 +460,7 @@ export function CampusVerdictProvider({
       if (userAdded.length === 0) return rest;
 
       const baseWeight = rest.reviewCount;
-      const baseSum = rest.campusRating * baseWeight;
+      const baseSum = (rest.campusRating ?? 0) * baseWeight;
       const userSum = userAdded.reduce((sum, r) => sum + r.rating, 0);
       const totalCount = baseWeight + userAdded.length;
       const updatedRating =
@@ -960,7 +977,13 @@ export function CampusVerdictProvider({
           sessionKey,
           preferences: preferences ?? {},
           helpful: value === "yes",
-        }).catch(() => {});
+        }).catch((err) => {
+          notify(
+            `Could not sync recommendation feedback: ${
+              err instanceof Error ? err.message : "Database error"
+            }`
+          );
+        });
       }
 
       notify(
@@ -994,7 +1017,13 @@ export function CampusVerdictProvider({
         void upsertStudentProfile(supabase, authUser.id, {
           ...(patch ?? {}),
           onboardingCompleted: true,
-        }).catch(() => {});
+        }).catch((err) => {
+          notify(
+            `Could not save onboarding preferences to Supabase: ${
+              err instanceof Error ? err.message : "Database error"
+            }`
+          );
+        });
       }
 
       notify("Welcome to Campus Verdict (IIIT Lucknow pilot)!");

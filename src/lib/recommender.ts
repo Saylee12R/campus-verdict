@@ -69,10 +69,10 @@ export function parseNaturalLanguagePlan(
   } else if (/(5\+|6|7|8|10|squad|gang|whole hostel|large group|team)/.test(text)) {
     prefs.groupSize = "5+ people";
     interpreted.push("Group: 5+ people");
-  } else if (/(3|4|friends|wingmates|few friends)/.test(text)) {
+  } else if (/(3|4|four|three|friends|wingmates|few friends)/.test(text)) {
     prefs.groupSize = "3–4 people";
     interpreted.push("Group: 3–4 people");
-  } else if (/(2 people|two of us|partner|date|couple)/.test(text)) {
+  } else if (/(2 people|two of us|two friends|partner|date|couple)/.test(text)) {
     prefs.groupSize = "2 people";
     interpreted.push("Group: 2 people");
   }
@@ -117,25 +117,25 @@ export function parseNaturalLanguagePlan(
   }
 
   // Budget cues
-  if (/(cheap|budget|broke|under 200|under ₹200|150|100|affordable)/.test(text)) {
+  if (/(cheap|budget|broke|under\s*(?:₹|rs\.?)?\s*200|\b150\b|\b100\b|affordable)/.test(text)) {
     prefs.budget = "100-200";
     interpreted.push("Budget: ₹100–₹200");
-  } else if (/(under 400|300|350|moderate)/.test(text)) {
+  } else if (/(under\s*(?:₹|rs\.?)?\s*400|\b300\b|\b350\b|\b400\b|moderate)/.test(text)) {
     prefs.budget = "200-400";
     interpreted.push("Budget: ₹200–₹400");
-  } else if (/(500|600|mid-range|treat)/.test(text)) {
+  } else if (/(under\s*(?:₹|rs\.?)?\s*700|\b500\b|\b600\b|mid-range|treat)/.test(text)) {
     prefs.budget = "400-700";
     interpreted.push("Budget: ₹400–₹700");
-  } else if (/(fancy|upscale|splurge|700\+|800|1000)/.test(text)) {
+  } else if (/(fancy|upscale|splurge|700\+|\b800\b|\b1000\b)/.test(text)) {
     prefs.budget = "700+";
     interpreted.push("Budget: ₹700+");
   }
 
   // Distance cues
-  if (/(walk|walking|near gate|close|hostel|midnight|late night)/.test(text)) {
+  if (/(walk|walking|near gate|close to gate|hostel|midnight|late night)/.test(text)) {
     prefs.distance = "Walking distance";
     interpreted.push("Distance: Walking distance");
-  } else if (/(within 3|nearby|close by|ahmamau)/.test(text)) {
+  } else if (/(within 3|nearby|close by|ahmamau|near iiit|around iiit|near campus|around campus)/.test(text)) {
     prefs.distance = "Within 3 km";
     interpreted.push("Distance: Within 3 km");
   }
@@ -199,17 +199,31 @@ function buildWhyRecommended(
     reasons.push(`strong ${prefs.foodPreference.toLowerCase()} choices`);
   }
 
+  const genuineReviews = reviewsForPlace.filter((r) => !r.isDemo);
+
   if (reasons.length === 0) {
-    reasons.push(
-      `rated ${restaurant.campusRating.toFixed(1)}/5 across ${restaurant.reviewCount} IIITL student reviews`
-    );
+    if (restaurant.campusRating !== null && restaurant.reviewCount > 0) {
+      reasons.push(
+        `rated ${restaurant.campusRating.toFixed(1)}/5 across ${restaurant.reviewCount} ${
+          restaurant.isDemo ? "demo " : ""
+        }campus reviews`
+      );
+    } else {
+      reasons.push(
+        `located in ${restaurant.area} (${restaurant.distanceLabel}) at ~₹${restaurant.pricePerPerson}/person`
+      );
+    }
   }
 
   const verifiedReviews = reviewsForPlace.filter((r) => r.visitVerified).length;
   const feedbackTail =
-    verifiedReviews > 0
-      ? `Backed by ${restaurant.reviewCount} student reviews (${verifiedReviews} visit-verified).`
-      : `Backed by ${restaurant.reviewCount} campus reviews.`;
+    genuineReviews.length > 0
+      ? `Includes ${genuineReviews.length} student review${
+          genuineReviews.length === 1 ? "" : "s"
+        }${verifiedReviews > 0 ? ` (${verifiedReviews} visit-verified)` : ""}.`
+      : restaurant.reviewCount > 0
+      ? `Seeded demo listing (${restaurant.reviewCount} demo reviews; ${verifiedReviews} demo visit-verified).`
+      : `Listed via ${restaurant.sourceName ?? "public directory"}; no genuine campus reviews yet — be the first to review this place.`;
 
   const capitalized =
     reasons[0].charAt(0).toUpperCase() + reasons[0].slice(1);
@@ -219,9 +233,11 @@ function buildWhyRecommended(
 
   const occasionReason = prefs.occasion
     ? breakdown.occasionMatch
-      ? `${prefs.occasion} fit: Known by IIITL students for ${occasionPhrase[prefs.occasion]} — ${restaurant.shortHook.charAt(0).toLowerCase()}${restaurant.shortHook.slice(1)}`
-      : `Closest ${prefs.occasion.toLowerCase()} alternative: Primarily visited for ${restaurant.occasions.slice(0, 2).join(" & ").toLowerCase()}.`
-    : `Best for ${restaurant.occasions.slice(0, 2).join(" & ")}: ${restaurant.shortHook}`;
+      ? `${prefs.occasion} fit: ${
+          restaurant.isDemo ? "Seeded fit" : "Directory & preference match"
+        } for ${occasionPhrase[prefs.occasion]} — ${restaurant.shortHook.charAt(0).toLowerCase()}${restaurant.shortHook.slice(1)}`
+      : `Closest ${prefs.occasion.toLowerCase()} alternative: Primarily suited for ${restaurant.occasions.slice(0, 2).join(" & ").toLowerCase()}.`
+    : `Suited for ${restaurant.occasions.slice(0, 2).join(" & ")}: ${restaurant.shortHook}`;
 
   const budgetCompatibilityLabel = prefs.budget
     ? breakdown.budgetMatch
@@ -233,7 +249,11 @@ function buildWhyRecommended(
     b.dateISO.localeCompare(a.dateISO)
   );
 
-  const experienceMatchSummary = restaurant.whyStudentsLoveIt[0] ?? restaurant.shortHook;
+  const experienceMatchSummary =
+    restaurant.whyStudentsLoveIt[0] ??
+    (genuineReviews.length === 0 && restaurant.reviewCount === 0
+      ? "Verified establishment metadata with no student reviews yet — preference-matched on budget, distance, cuisine, and vibe."
+      : restaurant.shortHook);
 
   return {
     explanation,
@@ -417,10 +437,29 @@ export function recommendPlaces(
       score += Math.min(8, hits * 3);
     }
 
-    // 8. Campus rating + review recency/activity (up to 16 pts)
-    const ratingPts = ((restaurant.campusRating - 4.0) / 1.0) * 9;
-    const recencyPts = (restaurant.recentActivityScore / 100) * 7;
-    score += ratingPts + recencyPts;
+    // 8. Genuine campus feedback + listing verification & data freshness (up to 14 pts)
+    // Never inflate score based on fabricated/demo ratings.
+    const genuinePlaceReviews = placeReviews.filter((r) => !r.isDemo);
+    let reviewPts = 0;
+    if (genuinePlaceReviews.length > 0) {
+      const avgGenuine =
+        genuinePlaceReviews.reduce((s, r) => s + r.rating, 0) /
+        genuinePlaceReviews.length;
+      reviewPts =
+        Math.max(0, ((avgGenuine - 3.5) / 1.5) * 6) +
+        Math.min(3, genuinePlaceReviews.length);
+    } else if (restaurant.isDemo && restaurant.campusRating !== null) {
+      // Modest baseline only so demo listings stay comparable without outranking genuine verified spots
+      reviewPts = Math.min(3, Math.max(0, restaurant.campusRating - 4.0) * 3);
+    }
+    const freshnessPts =
+      restaurant.listingStatus === "verified"
+        ? 4
+        : restaurant.listingStatus === "needs_review"
+        ? 2
+        : 2;
+    const activityPts = Math.min(3, (restaurant.recentActivityScore / 100) * 3);
+    score += reviewPts + freshnessPts + activityPts;
 
     const matchedCriteria: string[] = [];
     const mismatchNotes: string[] = [];
@@ -550,11 +589,15 @@ export function buildShareableRecommendationText(
   restaurant: Restaurant,
   whyText?: string
 ): string {
+  const ratingText =
+    restaurant.campusRating !== null
+      ? `${restaurant.campusRating.toFixed(1)}/5 (${restaurant.reviewCount} reviews)`
+      : "No campus reviews yet (be the first to review)";
   return [
     `Campus Verdict Pick (IIIT Lucknow): ${restaurant.name}`,
     `• Area: ${restaurant.area} (${restaurant.distanceLabel} — ${restaurant.travelNote})`,
     `• Cuisine: ${restaurant.cuisine}`,
-    `• Est. Spend: ~₹${restaurant.pricePerPerson}/person | Campus Rating: ${restaurant.campusRating.toFixed(1)}/5 (${restaurant.reviewCount} reviews)`,
+    `• Est. Spend: ~₹${restaurant.pricePerPerson}/person | Campus Rating: ${ratingText}`,
     whyText ? `• Why campus recommends it: ${whyText}` : `• Note: ${restaurant.shortHook}`,
   ].join("\n");
 }

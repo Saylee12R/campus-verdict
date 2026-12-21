@@ -1,3 +1,4 @@
+import { GENUINE_LUCKNOW_RESTAURANTS } from "./genuine-places";
 import type {
   ActivityItem,
   CampusReview,
@@ -40,7 +41,9 @@ export const COLLEGES: College[] = [
   },
 ];
 
-export const SEED_RESTAURANTS: Restaurant[] = [
+const RAW_DEMO_RESTAURANTS: Array<
+  Omit<Restaurant, "listingStatus" | "isDemo">
+> = [
   {
     id: "chai-circuit",
     slug: "chai-circuit-and-co",
@@ -595,6 +598,20 @@ export const SEED_RESTAURANTS: Restaurant[] = [
     swiggyAvailable: true,
     recentActivityScore: 91,
   },
+];
+
+export const DEMO_RESTAURANTS: Restaurant[] = RAW_DEMO_RESTAURANTS.map(
+  (item) => ({
+    ...item,
+    listingStatus: "demo" as const,
+    isDemo: true,
+    sourceName: "Campus Verdict Demo Pilot",
+  })
+);
+
+export const SEED_RESTAURANTS: Restaurant[] = [
+  ...DEMO_RESTAURANTS,
+  ...GENUINE_LUCKNOW_RESTAURANTS,
 ];
 
 export const SEED_REVIEWS: CampusReview[] = [

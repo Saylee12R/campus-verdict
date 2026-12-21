@@ -47,6 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setDemoStep,
     isSupabaseEnabled,
     remoteCatalogConnected,
+    catalogLoading,
     backendMode,
     catalogError,
     retryCatalogLoad,
@@ -332,6 +333,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ? "Supabase Live"
                 : isSupabaseEnabled && remoteCatalogConnected
                 ? "Supabase Public"
+                : isSupabaseEnabled && catalogLoading
+                ? "Supabase..."
                 : isSupabaseEnabled
                 ? "Supabase Error"
                 : "Demo Mode (Local)"}
@@ -401,6 +404,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   ? "Supabase Live (Synced)"
                   : isSupabaseEnabled && remoteCatalogConnected
                   ? "Supabase Public (Read-Only)"
+                  : isSupabaseEnabled && catalogLoading
+                  ? "Connecting to Supabase..."
                   : isSupabaseEnabled
                   ? "Supabase Fallback (Schema/Seed Pending)"
                   : "Demo Mode (Local)"}
@@ -544,7 +549,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </div>
                   </div>
                   <span className="shrink-0 text-xs font-bold text-[#15803d]">
-                    {r.campusRating.toFixed(1)} ★
+                    {r.campusRating !== null
+                      ? `${r.campusRating.toFixed(1)} ★`
+                      : "New"}
                   </span>
                 </Link>
               </li>

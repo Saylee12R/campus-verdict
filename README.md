@@ -21,10 +21,10 @@ Campus Verdict is a competition prototype for **Swiggy Food for Thought 2.0**, p
 ### 1. Create a Supabase Project
 Create a project in the [Supabase Dashboard](https://supabase.com/dashboard).
 
-### 2. Run the Schema Migration & Seed SQL
-Execute these two files in order inside the **Supabase SQL Editor** (or via `supabase db push` if using the Supabase CLI):
+### 2. Run the Schema Migrations & Seed SQL
+Execute these files in order inside the **Supabase SQL Editor** (or via `supabase db push` if using the Supabase CLI):
 
-1. [supabase/migrations/0001_campus_verdict_schema.sql](supabase/migrations/0001_campus_verdict_schema.sql) — Creates all tables, indexes, integrity triggers, and Row Level Security policies:
+1. [supabase/migrations/0001_campus_verdict_schema.sql](supabase/migrations/0001_campus_verdict_schema.sql) — Creates all tables, indexes, integrity triggers, API grants, and Row Level Security policies:
    - `colleges` (IIIT Lucknow active pilot + preview colleges)
    - `student_profiles` (1:1 with `auth.users`, auto-provisioned on sign-up)
    - `college_memberships` (institutional email domain verification vs. manual review)
@@ -33,7 +33,9 @@ Execute these two files in order inside the **Supabase SQL Editor** (or via `sup
    - `review_helpful_votes` (one vote per user per review; trigger updates `reviews.helpful_count`)
    - `saved_places`, `saved_collections`, `saved_collection_items`
    - `recommendation_feedback`
-2. [supabase/seed.sql](supabase/seed.sql) — Seeds the 3 colleges, 12 IIIT Lucknow demo venues, and 12 clearly labelled `is_demo = true` sample student reviews.
+2. [supabase/seed.sql](supabase/seed.sql) — Seeds the 3 colleges, 12 IIIT Lucknow demo pilot venues, and 12 clearly labelled `is_demo = true` sample student reviews.
+3. [supabase/migrations/0002_expand_restaurant_catalogue.sql](supabase/migrations/0002_expand_restaurant_catalogue.sql) — Additive migration making `campus_rating`, `demo_public_rating`, `demo_hours`, `dineout_available`, and `swiggy_available` nullable and adding `source_url`, `source_name`, `source_checked_at`, and `listing_status` (`verified | needs_review | demo`).
+4. [supabase/migrations/0003_seed_genuine_lucknow_restaurants.sql](supabase/migrations/0003_seed_genuine_lucknow_restaurants.sql) — Upserts 54 researched real-world Lucknow restaurants and cafes (`is_demo = false`, `campus_rating = null`, `review_count = 0`) across Ahmamau, Sultanpur Road, Sushant Golf City, Phoenix Palassio, Lulu Mall, Gomti Nagar, Hazratganj, Lalbagh, and Aminabad without modifying existing demo venues or user reviews.
 
 ### 3. Configure Environment Variables
 Copy `.env.example` to `.env.local`:

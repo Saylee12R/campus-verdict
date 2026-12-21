@@ -150,20 +150,13 @@ function AskCampusContent({
     notify,
   } = useCampusVerdict();
 
-  const initialComputation = useMemo(() => {
+  const initialPrefs = useMemo<RecommendationPreferences | null>(() => {
     if (demoModeParam === "weekend-cafe") {
-      return {
-        prefs: DEMO_WEEKEND_CAFE_PREFS,
-        response: recommendPlaces(
-          restaurants,
-          reviews,
-          DEMO_WEEKEND_CAFE_PREFS
-        ),
-      };
+      return DEMO_WEEKEND_CAFE_PREFS;
     }
     if (!initialQuery) return null;
     const parsed = parseNaturalLanguagePlan(initialQuery);
-    const merged: RecommendationPreferences = {
+    return {
       queryText: initialQuery,
       budget: parsed.prefs.budget ?? "",
       groupSize: parsed.prefs.groupSize ?? "",
@@ -172,17 +165,11 @@ function AskCampusContent({
       foodPreference: parsed.prefs.foodPreference ?? "",
       distance: parsed.prefs.distance ?? "",
     };
-    return {
-      prefs: merged,
-      response: recommendPlaces(restaurants, reviews, merged),
-    };
-    // Initialized once per initialQuery / demoModeParam key
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQuery, demoModeParam]);
 
   const [prefs, setPrefs] = useState<RecommendationPreferences>(
     () =>
-      initialComputation?.prefs ?? {
+      initialPrefs ?? {
         queryText: "",
         budget: "",
         groupSize: "",
@@ -193,16 +180,18 @@ function AskCampusContent({
       }
   );
 
-  const [hasSubmitted, setHasSubmitted] = useState<boolean>(() =>
-    Boolean(initialComputation)
-  );
-  const [response, setResponse] = useState<RecommendationResponse | null>(
-    () => initialComputation?.response ?? null
-  );
+  const [submittedPrefs, setSubmittedPrefs] =
+    useState<RecommendationPreferences | null>(() => initialPrefs);
   const [resultBatchKey, setResultBatchKey] = useState<number>(1);
   const [sharedTextId, setSharedTextId] = useState<string | null>(null);
   const [sharePreviewText, setSharePreviewText] = useState<string | null>(null);
   const resultsRef = useRef<HTMLElement | null>(null);
+
+  const hasSubmitted = submittedPrefs !== null;
+  const response = useMemo<RecommendationResponse | null>(() => {
+    if (!submittedPrefs) return null;
+    return recommendPlaces(restaurants, reviews, submittedPrefs);
+  }, [restaurants, reviews, submittedPrefs]);
 
   const liveDetectedCues = useMemo(() => {
     const q = prefs.queryText?.trim() ?? "";
@@ -221,9 +210,7 @@ function AskCampusContent({
   };
 
   const runRecommendation = (targetPrefs: RecommendationPreferences) => {
-    const computed = recommendPlaces(restaurants, reviews, targetPrefs);
-    setResponse(computed);
-    setHasSubmitted(true);
+    setSubmittedPrefs(targetPrefs);
     setResultBatchKey((k) => k + 1);
     setSharePreviewText(null);
     window.setTimeout(() => {
@@ -250,8 +237,7 @@ function AskCampusContent({
       distance: "",
     };
     setPrefs(empty);
-    setResponse(null);
-    setHasSubmitted(false);
+    setSubmittedPrefs(null);
     setSharePreviewText(null);
   };
 
@@ -762,10 +748,16 @@ function AskCampusContent({
                                 {restaurant.cuisine} • {restaurant.area}
                               </p>
                             </div>
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#15803d] px-2.5 py-1 text-xs font-bold text-white">
-                              <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                              {restaurant.campusRating.toFixed(1)}
-                            </span>
+                            {restaurant.campusRating !== null ? (
+                              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#15803d] px-2.5 py-1 text-xs font-bold text-white">
+                                <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                                {restaurant.campusRating.toFixed(1)}
+                              </span>
+                            ) : (
+                              <span className="shrink-0 rounded-full border border-[#dfd5c5] bg-[#fbf8f3] px-2.5 py-1 text-[11px] font-bold text-[#5e5952]">
+                                Be first to review
+                              </span>
+                            )}
                           </div>
 
                           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold text-[#191817]">
@@ -785,7 +777,9 @@ function AskCampusContent({
                             </span>
                             <span className="inline-flex items-center gap-1 text-[#5e5952]">
                               <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                              {restaurant.reviewCount} campus reviews
+                              {restaurant.reviewCount > 0
+                                ? `${restaurant.reviewCount} campus reviews`
+                                : "No campus reviews yet"}
                             </span>
                           </div>
 

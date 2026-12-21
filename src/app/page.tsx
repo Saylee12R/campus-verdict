@@ -430,7 +430,9 @@ export default function HomePage() {
                     </p>
                   </div>
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#dcfce7] px-2.5 py-0.5 text-xs font-bold text-[#15803d]">
-                    {place.campusRating.toFixed(1)} ★
+                    {place.campusRating !== null
+                      ? `${place.campusRating.toFixed(1)} ★`
+                      : "Unrated"}
                   </span>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-[#4a453f]">

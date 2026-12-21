@@ -9,6 +9,7 @@ import type {
   DiscoveryCategory,
   FoodPreferenceOption,
   GroupSizeOption,
+  ListingStatus,
   MenuHighlight,
   OccasionOption,
   RecommendationPreferences,
@@ -46,11 +47,11 @@ interface DbRestaurantRow {
   travel_note: string;
   image: string;
   image_alt: string;
-  campus_rating: number | string;
-  demo_public_rating: number | string;
+  campus_rating: number | string | null;
+  demo_public_rating: number | string | null;
   review_count: number;
   visit_verified_count: number;
-  demo_hours: string;
+  demo_hours: string | null;
   map_query: string;
   lat: number;
   lng: number;
@@ -63,9 +64,14 @@ interface DbRestaurantRow {
   short_hook: string;
   why_students_love_it: string[];
   menu_highlights: MenuHighlight[];
-  dineout_available: boolean;
-  swiggy_available: boolean;
+  dineout_available: boolean | null;
+  swiggy_available: boolean | null;
   recent_activity_score: number;
+  source_url?: string | null;
+  source_name?: string | null;
+  source_checked_at?: string | null;
+  listing_status?: ListingStatus | null;
+  is_demo?: boolean;
 }
 
 interface DbReviewRow {
@@ -159,11 +165,17 @@ function mapRestaurant(row: DbRestaurantRow): Restaurant {
     travelNote: row.travel_note,
     image: row.image,
     imageAlt: row.image_alt,
-    campusRating: Number(row.campus_rating),
-    demoPublicRating: Number(row.demo_public_rating),
+    campusRating:
+      row.campus_rating !== null && row.campus_rating !== undefined
+        ? Number(row.campus_rating)
+        : null,
+    demoPublicRating:
+      row.demo_public_rating !== null && row.demo_public_rating !== undefined
+        ? Number(row.demo_public_rating)
+        : null,
     reviewCount: row.review_count,
     visitVerifiedCount: row.visit_verified_count,
-    demoHours: row.demo_hours,
+    demoHours: row.demo_hours ?? null,
     mapQuery: row.map_query,
     coordinates: { lat: row.lat, lng: row.lng },
     occasions: row.occasions ?? [],
@@ -177,9 +189,16 @@ function mapRestaurant(row: DbRestaurantRow): Restaurant {
     menuHighlights: Array.isArray(row.menu_highlights)
       ? row.menu_highlights
       : [],
-    dineoutAvailable: row.dineout_available,
-    swiggyAvailable: row.swiggy_available,
+    dineoutAvailable:
+      row.dineout_available !== undefined ? row.dineout_available : null,
+    swiggyAvailable:
+      row.swiggy_available !== undefined ? row.swiggy_available : null,
     recentActivityScore: row.recent_activity_score,
+    sourceUrl: row.source_url ?? undefined,
+    sourceName: row.source_name ?? undefined,
+    sourceCheckedAt: row.source_checked_at ?? undefined,
+    listingStatus: row.listing_status ?? (row.is_demo === false ? "verified" : "demo"),
+    isDemo: row.is_demo ?? true,
   };
 }
 
@@ -243,11 +262,13 @@ export async function fetchPublicCatalog(supabase: SupabaseClient): Promise<{
     supabase
       .from("restaurants")
       .select("*")
-      .order("recent_activity_score", { ascending: false }),
+      .order("recent_activity_score", { ascending: false })
+      .range(0, 499),
     supabase
       .from("reviews")
       .select("*")
-      .order("created_at", { ascending: false }),
+      .order("created_at", { ascending: false })
+      .range(0, 499),
   ]);
 
   if (collegesRes.error) throw collegesRes.error;

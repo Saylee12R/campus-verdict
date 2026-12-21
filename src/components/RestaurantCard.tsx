@@ -61,13 +61,30 @@ export function RestaurantCard({ restaurant, compact = false }: RestaurantCardPr
         </button>
 
         <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
-          <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-xs font-medium backdrop-blur-xs">
+          <span className="rounded-full bg-black/55 px-2.5 py-0.5 text-xs font-medium backdrop-blur-xs">
             ~₹{restaurant.pricePerPerson}/person
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d] px-2.5 py-0.5 text-xs font-bold text-white shadow">
-            <Star className="h-3 w-3 fill-current" aria-hidden="true" />
-            {restaurant.campusRating.toFixed(1)}
-          </span>
+          <div className="flex items-center gap-1.5">
+            {restaurant.isDemo ? (
+              <span className="rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-[#ffd8c7] backdrop-blur-xs">
+                Demo
+              </span>
+            ) : restaurant.listingStatus === "needs_review" ? (
+              <span className="rounded-full bg-[#f5c451] px-2 py-0.5 text-[10px] font-bold text-[#191817]">
+                Needs check
+              </span>
+            ) : null}
+            {restaurant.campusRating !== null ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d] px-2.5 py-0.5 text-xs font-bold text-white shadow">
+                <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+                {restaurant.campusRating.toFixed(1)}
+              </span>
+            ) : (
+              <span className="rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-bold text-[#191817] shadow">
+                Unrated
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -100,7 +117,9 @@ export function RestaurantCard({ restaurant, compact = false }: RestaurantCardPr
             </span>
             <span className="inline-flex shrink-0 items-center gap-1 font-medium text-[#191817]">
               <Users className="h-3.5 w-3.5 text-[#5e5952]" aria-hidden="true" />
-              {restaurant.reviewCount} reviews
+              {restaurant.reviewCount > 0
+                ? `${restaurant.reviewCount} reviews`
+                : "Be the first to review"}
             </span>
           </div>
         </div>
