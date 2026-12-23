@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Pizza, burgers and fast food category placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff2ec"/>
+      <stop offset="100%" stop-color="#f7dfd2"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <g transform="translate(310 140)" fill="none" stroke="#191817" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M90 25L18 195h144L90 25Z" fill="#ffffff"/>
+    <path d="M35 162c35-12 75-12 110 0" stroke="#ff5a26"/>
+    <circle cx="88" cy="112" r="11" fill="#ff5a26" stroke="#ff5a26"/>
+    <circle cx="108" cy="144" r="9" fill="#f5c451" stroke="#f5c451"/>
+    <circle cx="72" cy="142" r="9" fill="#15803d" stroke="#15803d"/>
+  </g>
+  <text x="400" y="425" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#b9380f">PIZZA, BURGERS &amp; QUICK BITES</text>
+</svg>

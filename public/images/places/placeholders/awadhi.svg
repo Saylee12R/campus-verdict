@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Awadhi and Mughlai cuisine category placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#272421"/>
+      <stop offset="100%" stop-color="#191817"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="230" r="145" fill="#ff5a26" fill-opacity="0.14"/>
+  <g transform="translate(305 155)" fill="none" stroke="#fbf8f3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M25 110c0 46 32 76 70 76s70-30 70-76H25Z" fill="#ff5a26" fill-opacity="0.2"/>
+    <path d="M18 110h154"/>
+    <path d="M40 94c12-30 98-30 110 0"/>
+    <circle cx="95" cy="58" r="10" fill="#f5c451" stroke="#f5c451"/>
+    <path d="M68 28c4-10 14-14 14-24" stroke="#f5c451"/>
+    <path d="M116 28c4-10 14-14 14-24" stroke="#f5c451"/>
+  </g>
+  <text x="400" y="425" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#e5dfd6">AWADHI &amp; MUGHLAI DINING</text>
+</svg>

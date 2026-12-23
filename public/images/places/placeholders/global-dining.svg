@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Family and group dining category placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbf8f3"/>
+      <stop offset="100%" stop-color="#ebe2d3"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <g transform="translate(295 155)" fill="none" stroke="#191817" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="105" cy="95" r="76" fill="#ffffff"/>
+    <circle cx="105" cy="95" r="46" stroke="#ff5a26" stroke-width="5"/>
+    <path d="M-5 45v100M-18 45v36a13 13 0 0 0 26 0V45"/>
+    <path d="M215 45v100M215 45c14 14 14 38 0 52"/>
+  </g>
+  <text x="400" y="425" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#191817">GROUP &amp; FAMILY DINING</text>
+</svg>

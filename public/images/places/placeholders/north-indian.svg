@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="North Indian restaurant category placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff8ee"/>
+      <stop offset="100%" stop-color="#f2e4ce"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="235" r="130" fill="#ffffff" stroke="#d9cebc" stroke-width="8"/>
+  <circle cx="400" cy="235" r="96" fill="none" stroke="#ff5a26" stroke-width="4" stroke-dasharray="10 10"/>
+  <circle cx="362" cy="205" r="24" fill="#ffe7dc" stroke="#191817" stroke-width="6"/>
+  <circle cx="438" cy="205" r="24" fill="#dcfce7" stroke="#191817" stroke-width="6"/>
+  <ellipse cx="400" cy="272" rx="44" ry="26" fill="#f5c451" fill-opacity="0.55" stroke="#191817" stroke-width="6"/>
+  <text x="400" y="425" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#5e5952">NORTH INDIAN &amp; THALIS</text>
+</svg>

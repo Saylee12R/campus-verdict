@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Desserts, bakery and ice cream category placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff6f4"/>
+      <stop offset="100%" stop-color="#f6e3dc"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <g transform="translate(320 140)" fill="none" stroke="#191817" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 112h80l-40 100-40-100Z" fill="#ffffff"/>
+    <circle cx="62" cy="84" r="28" fill="#ffe7dc"/>
+    <circle cx="100" cy="84" r="28" fill="#f5c451" fill-opacity="0.45"/>
+    <circle cx="80" cy="54" r="26" fill="#ff5a26" fill-opacity="0.25"/>
+  </g>
+  <text x="400" y="425" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#5e5952">DESSERTS, WAFFLES &amp; ICE CREAM</text>
+</svg>

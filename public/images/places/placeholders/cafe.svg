@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Cafe and coffee shop category placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff4ec"/>
+      <stop offset="100%" stop-color="#f3e5d5"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="660" cy="110" r="140" fill="#ff5a26" fill-opacity="0.08"/>
+  <circle cx="140" cy="410" r="120" fill="#191817" fill-opacity="0.05"/>
+  <g transform="translate(310 155)" fill="none" stroke="#191817" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 70h110v58a48 48 0 0 1-48 48H78a48 48 0 0 1-48-48V70Z" fill="#ffffff"/>
+    <path d="M140 84h22a22 22 0 0 1 0 44h-22"/>
+    <path d="M14 196h142"/>
+    <path d="M62 42c0-14 14-18 14-32" stroke="#ff5a26"/>
+    <path d="M98 42c0-14 14-18 14-32" stroke="#ff5a26"/>
+  </g>
+  <text x="400" y="425" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#5e5952">CAFE &amp; COFFEE HOUSE</text>
+</svg>
